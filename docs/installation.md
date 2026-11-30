@@ -64,9 +64,11 @@ Kafka 4.x requires KRaft. Format its storage with `kafka-storage.sh` and start t
 
 ## Install the Protobuf converter
 
-> **Third-party software:** Starting with Splunk Connect for Kafka version 2.4.0, the Confluent Protobuf Converter and its dependencies are no longer bundled with the connector. To enable Protobuf schema support, install the converter separately. The Confluent Protobuf Converter is developed and distributed by Confluent and is subject to its own license terms. Install it from the official Confluent distribution using the version specified for your Kafka Connect runtime.
+This section applies when `key.converter` or `value.converter` is set to `io.confluent.connect.protobuf.ProtobufConverter`. 
 
-String and JSON ingestion use Kafka's built-in converters and do not require this package or Schema Registry.
+If you use only Kafka's built-in String or JSON converters, you can skip this section. These converters work without Schema Registry.
+
+> **Third-party software:** Starting with Splunk Connect for Kafka version 2.4.0, the Confluent Protobuf Converter and its dependencies are no longer bundled with the connector. The Confluent Protobuf Converter is developed and distributed by Confluent and is subject to its own license terms. Install it from the official Confluent distribution using the version specified for your Kafka Connect runtime.
 
 Choose the converter for the **Connect worker** release. The release families follow [Confluent's Kafka compatibility table](https://docs.confluent.io/platform/8.4/installation/versions-interoperability.html). 
 
