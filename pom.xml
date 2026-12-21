@@ -64,6 +64,13 @@
             <version>1.11.4</version>
             <scope>runtime</scope>
         </dependency>
+        <!-- Override Kafka Connect's vulnerable transitive snappy-java version. -->
+        <dependency>
+            <groupId>org.xerial.snappy</groupId>
+            <artifactId>snappy-java</artifactId>
+            <version>1.1.10.9</version>
+            <scope>compile</scope>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-api</artifactId>
