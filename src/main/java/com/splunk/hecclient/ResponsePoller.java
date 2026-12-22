@@ -39,6 +39,7 @@ public final class ResponsePoller implements Poller {
     @Deprecated
     @Override
     public void stickySessionHandler(HecChannel channel) {
+        // No-op: sticky-session recovery is handled by HecAckPoller.
     }
 
     @Override
@@ -100,5 +101,6 @@ public final class ResponsePoller implements Poller {
     @Deprecated
     @Override
     public void setStickySessionToTrue() {
+        // No-op: sticky-session recovery is handled by HecAckPoller.
     }
 }

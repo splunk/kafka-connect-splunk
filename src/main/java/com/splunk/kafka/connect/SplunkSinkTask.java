@@ -38,7 +38,7 @@ import org.slf4j.LoggerFactory;
 
 public final class SplunkSinkTask extends SinkTask implements PollerCallback {
     private static final Logger log = LoggerFactory.getLogger(SplunkSinkTask.class);
-    private static long flushWindow = Long.valueOf(30) * 1000; // 30 seconds
+    private long flushWindow = Long.valueOf(30) * 1000; // 30 seconds
     private static final String HEADERTOKEN = "$$$";
 
     private HecInf hec;
@@ -54,6 +54,7 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
         try {
             h = InetAddress.getLocalHost().getHostName();
         } catch (UnknownHostException e) {
+            // Host metadata is optional; leave HOSTNAME null if lookup fails.
         }
         HOSTNAME = h;
     }
@@ -182,14 +183,14 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
     private void handleRecordsWithHeader(final Collection<SinkRecord> records) {
         HashMap<String, ArrayList<SinkRecord>> recordsWithSameHeaders = new HashMap<>();
 
-        for (SinkRecord record : records) {
-            String key = headerId(record);
+        for (SinkRecord sinkRecord : records) {
+            String key = headerId(sinkRecord);
             if (!recordsWithSameHeaders.containsKey(key)) {
                 ArrayList<SinkRecord> recordList = new ArrayList<SinkRecord>();
                 recordsWithSameHeaders.put(key, recordList);
             }
             ArrayList<SinkRecord> recordList = recordsWithSameHeaders.get(key);
-            recordList.add(record);
+            recordList.add(sinkRecord);
         }
 
         Iterator<Map.Entry<String, ArrayList<SinkRecord>>> itr = recordsWithSameHeaders.entrySet().iterator();
@@ -264,18 +265,18 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
     }
 
     private void sendEvents(final Collection<SinkRecord> records, EventBatch batch) {
-        for (final SinkRecord record: records) {
+        for (final SinkRecord sinkRecord: records) {
             Event event;
             try {
-                event = createHecEventFrom(record);
+                event = createHecEventFrom(sinkRecord);
             } catch (HecEmptyEventException | HecNullEventException ex) {
                 log.warn("Ignoring Null/Empty event for topicPartitionOffset=({}, {}, {})",
-                        record.topic(), record.kafkaPartition(), record.kafkaOffset(), ex);
+                        sinkRecord.topic(), sinkRecord.kafkaPartition(), sinkRecord.kafkaOffset(), ex);
                 continue;
             } catch (HecException ex) {
                 log.error("ignore malformed event for topicPartitionOffset=({}, {}, {})",
-                        record.topic(), record.kafkaPartition(), record.kafkaOffset(), ex);
-                event = createHecEventFromMalformed(record);
+                        sinkRecord.topic(), sinkRecord.kafkaPartition(), sinkRecord.kafkaOffset(), ex);
+                event = createHecEventFromMalformed(sinkRecord);
             }
 
             batch.add(event);
@@ -381,12 +382,12 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
         }
     }
 
-    private Event createHecEventFrom(final SinkRecord record) {
+    private Event createHecEventFrom(final SinkRecord sinkRecord) {
         if (connectorConfig.raw) {
-            RawEvent event = new RawEvent(record.value(), record);
+            RawEvent event = new RawEvent(sinkRecord.value(), sinkRecord);
             event.setLineBreaker(connectorConfig.lineBreaker);
             if(connectorConfig.headerSupport) {
-                event = (RawEvent)addHeaders(event, record);
+                event = (RawEvent)addHeaders(event, sinkRecord);
             }
             return event;
         }
@@ -396,28 +397,28 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
 
         if(connectorConfig.hecEventFormatted) {
             try {
-                event = objectMapper.readValue(record.value().toString(), JsonEvent.class);
-                event.setTied(record);
+                event = objectMapper.readValue(sinkRecord.value().toString(), JsonEvent.class);
+                event.setTied(sinkRecord);
                 event.addFields(connectorConfig.enrichments);
             } catch(Exception e) {
-                log.error("event does not follow correct HEC pre-formatted format: {}", record.value().toString(), e);
-                event = createHECEventNonFormatted(record);
+                log.error("event does not follow correct HEC pre-formatted format: {}", sinkRecord.value().toString(), e);
+                event = createHECEventNonFormatted(sinkRecord);
             }
         } else {
-            event = createHECEventNonFormatted(record);
+            event = createHECEventNonFormatted(sinkRecord);
         }
 
         if(connectorConfig.headerSupport) {
-            addHeaders(event, record);
+            addHeaders(event, sinkRecord);
         }
 
         if (connectorConfig.trackData) {
             Map<String, Object> trackMetas = new HashMap<>();
-            trackMetas.put("kafka_offset", String.valueOf(record.kafkaOffset()));
-            trackMetas.put("kafka_timestamp", String.valueOf(record.timestamp()));
-            trackMetas.put("kafka_topic", record.topic());
-            trackMetas.put("kafka_partition", String.valueOf(record.kafkaPartition()));
-            trackMetas.put("kafka_record_key", String.valueOf(record.key()));
+            trackMetas.put("kafka_offset", String.valueOf(sinkRecord.kafkaOffset()));
+            trackMetas.put("kafka_timestamp", String.valueOf(sinkRecord.timestamp()));
+            trackMetas.put("kafka_topic", sinkRecord.topic());
+            trackMetas.put("kafka_partition", String.valueOf(sinkRecord.kafkaPartition()));
+            trackMetas.put("kafka_record_key", String.valueOf(sinkRecord.key()));
             if (HOSTNAME != null)
                 trackMetas.put("kafka_connect_host", HOSTNAME);
             event.addFields(trackMetas);
@@ -427,8 +428,8 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
         return event;
     }
 
-    private Event addHeaders(Event event, SinkRecord record) {
-        Headers headers = record.headers();
+    private Event addHeaders(Event event, SinkRecord sinkRecord) {
+        Headers headers = sinkRecord.headers();
         if (headers.isEmpty() && connectorConfig.headerCustom.isEmpty()) {
             return event;
         }
@@ -468,17 +469,17 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
         return event;
     }
 
-    private JsonEvent createHECEventNonFormatted(final SinkRecord record) {
-        JsonEvent event = new JsonEvent(record.value(), record);
-        if (connectorConfig.useRecordTimestamp && record.timestamp() != null) {
-            event.setTime(record.timestamp() / 1000.0); // record timestamp is in milliseconds
+    private JsonEvent createHECEventNonFormatted(final SinkRecord sinkRecord) {
+        JsonEvent event = new JsonEvent(sinkRecord.value(), sinkRecord);
+        if (connectorConfig.useRecordTimestamp && sinkRecord.timestamp() != null) {
+            event.setTime(sinkRecord.timestamp() / 1000.0); // record timestamp is in milliseconds
         }
 
         if(connectorConfig.enableTimestampExtraction) {
             timestampExtraction(event);
          }
 
-        Map<String, String> metas = connectorConfig.topicMetas.get(record.topic());
+        Map<String, String> metas = connectorConfig.topicMetas.get(sinkRecord.topic());
         if (metas != null) {
             event.setIndex(metas.get(SplunkSinkConnectorConfig.INDEX));
             event.setSourcetype(metas.get(SplunkSinkConnectorConfig.SOURCETYPE));
@@ -488,23 +489,23 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
         return event;
     }
 
-    private Event createHecEventFromMalformed(final SinkRecord record) {
+    private Event createHecEventFromMalformed(final SinkRecord sinkRecord) {
         Object data;
         if (connectorConfig.raw) {
-            data = "timestamp=" + record.timestamp() + ", topic='" + record.topic() + '\'' +
-                    ", partition=" + record.kafkaPartition() +
-                    ", offset=" + record.kafkaOffset() + ", type=malformed";
+            data = "timestamp=" + sinkRecord.timestamp() + ", topic='" + sinkRecord.topic() + '\'' +
+                    ", partition=" + sinkRecord.kafkaPartition() +
+                    ", offset=" + sinkRecord.kafkaOffset() + ", type=malformed";
         } else {
             Map<String, Object> v = new HashMap<>();
-            v.put("timestamp", record.timestamp());
-            v.put("topic", record.topic());
-            v.put("partition", record.kafkaPartition());
-            v.put("offset", record.kafkaOffset());
+            v.put("timestamp", sinkRecord.timestamp());
+            v.put("topic", sinkRecord.topic());
+            v.put("partition", sinkRecord.kafkaPartition());
+            v.put("offset", sinkRecord.kafkaOffset());
             v.put("type", "malformed");
             data = v;
         }
 
-        final SinkRecord r = record.newRecord("malformed", 0, null, null, null, data, record.timestamp());
+        final SinkRecord r = sinkRecord.newRecord("malformed", 0, null, null, null, data, sinkRecord.timestamp());
         return createHecEventFrom(r);
     }
 
@@ -512,14 +513,14 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
     private Map<TopicPartition, Collection<SinkRecord>> partitionRecords(Collection<SinkRecord> records) {
         Map<TopicPartition, Collection<SinkRecord>> partitionedRecords = new HashMap<>();
 
-        for (SinkRecord record: records) {
-            TopicPartition key = new TopicPartition(record.topic(), record.kafkaPartition());
+        for (SinkRecord sinkRecord: records) {
+            TopicPartition key = new TopicPartition(sinkRecord.topic(), sinkRecord.kafkaPartition());
             Collection<SinkRecord> partitioned = partitionedRecords.get(key);
             if (partitioned == null) {
                 partitioned = new ArrayList<>();
                 partitionedRecords.put(key, partitioned);
             }
-            partitioned.add(record);
+            partitioned.add(sinkRecord);
         }
         return partitionedRecords;
     }
@@ -538,8 +539,7 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
     }
 
     private void timestampExtraction(Event event) {
-        String jsonStr = event.getEvent().toString();
-        String string = jsonStr.replaceAll("\\\"", "\"");
+        String string = event.getEvent().toString();
         String timestamp = "";
         final Pattern pattern = Pattern.compile(connectorConfig.regex);
         final Matcher matcher = pattern.matcher(new TimeoutCharSequence(string, connectorConfig.regexTimeoutMs));
@@ -555,8 +555,8 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
         if (connectorConfig.timestampFormat.equalsIgnoreCase("epoch")) {
             try {
                 double epoch = Double.parseDouble(timestamp);
-                long long_epoch = Double.valueOf(epoch).longValue();
-                event.setTime(epoch / (Math.pow(10, Long.toString(long_epoch).length()-10.00)));
+                long longEpoch = Double.valueOf(epoch).longValue();
+                event.setTime(epoch / (Math.pow(10, Long.toString(longEpoch).length()-10.00)));
                 
             } catch (Exception e) {
                 log.warn("Could not set the time", e);

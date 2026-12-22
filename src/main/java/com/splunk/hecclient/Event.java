@@ -86,7 +86,7 @@ public abstract class Event {
      * @see JsonEvent
      * @see RawEvent
      */
-    public Event(Object eventData, Object tiedObj) {
+    protected Event(Object eventData, Object tiedObj) {
         checkEventData(eventData);
 
         event = eventData;
@@ -350,10 +350,8 @@ public abstract class Event {
         if (eventData == null) {
             throw new HecNullEventException("Null data for event");
         }
-        if (eventData instanceof String) {
-            if (((String) eventData).isEmpty()) {
-                throw new HecEmptyEventException("Empty event");
-            }
+        if (eventData instanceof String && ((String) eventData).isEmpty()) {
+            throw new HecEmptyEventException("Empty event");
         }
     }
 }

@@ -23,6 +23,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class VersionUtils {
+    private VersionUtils() {
+    }
+
     private static final String DEFAULT_VERSION = "unknown";
     private static final String DEFAULT_APP_NAME = "Splunk Connect for Kafka";
     private static final Logger log = LoggerFactory.getLogger(VersionUtils.class);

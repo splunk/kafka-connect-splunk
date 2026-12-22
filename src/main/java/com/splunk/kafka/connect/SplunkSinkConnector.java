@@ -144,7 +144,7 @@ public final class SplunkSinkConnector extends SinkConnector {
         if (data != null && !data.trim().isEmpty()) {
             return data.trim().split(sep);
         }
-        return null;
+        return new String[0];
     }
 
 
@@ -165,7 +165,7 @@ public final class SplunkSinkConnector extends SinkConnector {
         }
         SplunkSinkConnectorConfig connectorConfig = new SplunkSinkConnectorConfig(configs);
         String[] indexes = split(connectorConfig.indexes, ",");
-        if(indexes == null || indexes.length == 0) {
+        if(indexes.length == 0) {
             preparePayloadAndExecuteRequest(connectorConfig, "");
         } else {
             for (String index : indexes) {

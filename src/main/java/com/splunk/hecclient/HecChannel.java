@@ -68,7 +68,7 @@ final class HecChannel {
 
     public boolean hasBackPressure() { return indexer.hasBackPressure(); }
 
-    public boolean isNotAvailable() { return isAvailable == false; }
+    public boolean isNotAvailable() { return !isAvailable; }
 
     @Override
     public boolean equals(Object obj) {

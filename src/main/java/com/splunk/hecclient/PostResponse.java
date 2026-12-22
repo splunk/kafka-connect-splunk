@@ -19,7 +19,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 final class PostResponse {
-    // {"text":"Success","code":0,"ackId":7}
     private String text;
     private int code = -1;
     private long ackId = -1;

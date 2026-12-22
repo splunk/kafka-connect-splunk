@@ -167,13 +167,13 @@ public class SplunkSinkConnectorConfigTest {
         Map<String, String> config = uu.createTaskConfig();
         config.put(SplunkSinkConnectorConfig.ENRICHMENT_CONF, "");
         SplunkSinkConnectorConfig connectorConfig = new SplunkSinkConnectorConfig(config);
-        Assert.assertNull(connectorConfig.enrichments);
+        Assert.assertTrue(connectorConfig.enrichments.isEmpty());
         assertMeta(connectorConfig);
         commonAssert(connectorConfig);
 
         config.put(SplunkSinkConnectorConfig.ENRICHMENT_CONF, null);
         connectorConfig = new SplunkSinkConnectorConfig(config);
-        Assert.assertNull(connectorConfig.enrichments);
+        Assert.assertTrue(connectorConfig.enrichments.isEmpty());
         assertMeta(connectorConfig);
         commonAssert(connectorConfig);
     }

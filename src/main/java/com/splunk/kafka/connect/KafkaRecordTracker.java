@@ -77,7 +77,7 @@ final class KafkaRecordTracker {
                     }
                     long offset = -1;
                     Iterator<Map.Entry<Long, EventBatch>> iter = tpRecords.entrySet().iterator();
-                    for (; iter.hasNext(); ) {
+                    while (iter.hasNext()) {
                         Map.Entry<Long, EventBatch> e = iter.next();
                         if (e.getValue().isCommitted()) {
                             log.debug("processing offset {}", e.getKey());
@@ -114,7 +114,7 @@ final class KafkaRecordTracker {
 
     public void addFailedEventBatch(final EventBatch batch) {
         if (!batch.isFailed()) {
-            throw new RuntimeException("event batch was not failed");
+            throw new IllegalStateException("event batch was not failed");
         }
         failed.add(batch);
         log.info("total failed batches {}", failed.size());
@@ -123,10 +123,10 @@ final class KafkaRecordTracker {
     public void addEventBatch(final EventBatch batch) {
         for (final Event event: batch.getEvents()) {
             if (event.getTied() instanceof SinkRecord) {
-                final SinkRecord record = (SinkRecord) event.getTied();
-                TopicPartition tp = new TopicPartition(record.topic(), record.kafkaPartition());
+                final SinkRecord sinkRecord = (SinkRecord) event.getTied();
+                TopicPartition tp = new TopicPartition(sinkRecord.topic(), sinkRecord.kafkaPartition());
                 ConcurrentNavigableMap<Long, EventBatch> tpRecords = all.computeIfAbsent(tp, k -> new ConcurrentSkipListMap<>());
-                tpRecords.computeIfAbsent(record.kafkaOffset(), k -> { total.incrementAndGet(); return batch; });
+                tpRecords.computeIfAbsent(sinkRecord.kafkaOffset(), k -> { total.incrementAndGet(); return batch; });
             }
         }
     }

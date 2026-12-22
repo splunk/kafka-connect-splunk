@@ -261,7 +261,6 @@ final class Indexer implements IndexerInf {
         }
 
         int status = resp.getStatusLine().getStatusCode();
-        // FIXME 503 server is busy backpressure
         if (status != 200 && status != 201) {
             if (status == 503) {
                 logBackPressure();

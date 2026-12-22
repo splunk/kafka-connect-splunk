@@ -160,12 +160,7 @@ public final class HttpClientBuilder {
             }
         };
 
-        HostnameVerifier hostnameVerifier = new HostnameVerifier() {
-            @Override
-            public boolean verify(String hostname, SSLSession session) {
-                return true;
-            }
-        };
+        HostnameVerifier hostnameVerifier = (hostname, session) -> true;
 
         try {
             this.sslContext = new SSLContextBuilder().loadTrustMaterial(trustStrategy).build();

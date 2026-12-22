@@ -19,8 +19,6 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.kafka.connect.header.Header;
 import org.apache.kafka.connect.header.Headers;
 import org.apache.kafka.connect.sink.SinkRecord;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * SplunkSinkRecord provides helper functionality to enable Header support for the Splunk Connect for Kafka, Namely
@@ -31,7 +29,6 @@ import org.slf4j.LoggerFactory;
  * @since       1.1.0
  */
 public class SplunkSinkRecord {
-    private static final Logger log = LoggerFactory.getLogger(SplunkSinkRecord.class);
     Headers headers;
     SplunkSinkConnectorConfig connectorConfig;
     String splunkHeaderIndex = "";
@@ -45,14 +42,14 @@ public class SplunkSinkRecord {
      * Creates a new Kafka Header utility object. Will take a Kafka SinkRecord and Splunk Sink Connector configuration
      * and create the object based on Headers included with te Kafka Record.
      *
-     * @param       record           Kafka SinkRecord to be introspected and headers retrieved from.
+     * @param       sinkRecord           Kafka SinkRecord to be introspected and headers retrieved from.
      * @param       connectorConfig  Splunk Connector configuration used to determine headers of importance
      * @version     1.1.0
      * @since       1.1.0
      */
-    public SplunkSinkRecord(SinkRecord record, SplunkSinkConnectorConfig connectorConfig) {
+    public SplunkSinkRecord(SinkRecord sinkRecord, SplunkSinkConnectorConfig connectorConfig) {
         this.connectorConfig = connectorConfig;
-        this.headers = record.headers();
+        this.headers = sinkRecord.headers();
         if(this.headers != null) {
             setMetadataValues();
         }
@@ -63,12 +60,12 @@ public class SplunkSinkRecord {
      * Kakfa Header Utility object. This is used in batching events with the same meta-data values while using the /raw
      * event point in Splunk
      *
-     * @param       record   Kafka SinkRecord to be introspected and headers retrieved from.
+     * @param       sinkRecord   Kafka SinkRecord to be introspected and headers retrieved from.
      * @version     1.1.0
      * @since       1.1.0
      */
-    protected boolean compareRecordHeaders(SinkRecord record) {
-        headers = record.headers();
+    protected boolean compareRecordHeaders(SinkRecord sinkRecord) {
+        headers = sinkRecord.headers();
 
         Header indexHeader = headers.lastWithName(connectorConfig.headerIndex);
         Header hostHeader = headers.lastWithName(connectorConfig.headerHost);
