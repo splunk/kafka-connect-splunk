@@ -23,7 +23,7 @@ final class HecAckPollResponse {
     public Collection<Long> getSuccessIds() {
         Set<Long> successful = new HashSet<>();
         for (Map.Entry<String,Boolean> e: acks.entrySet()) {
-            if (Boolean.TRUE.equals(e.getValue())) { // was 'true' in json, meaning it succeeded
+            if (e.getValue() != null && e.getValue()) { // was 'true' in json, meaning it succeeded
                 successful.add(Long.parseLong(e.getKey()));
             }
         }
