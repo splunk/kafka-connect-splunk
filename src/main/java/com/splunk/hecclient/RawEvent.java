@@ -55,15 +55,15 @@ public final class RawEvent extends Event {
             return bytes;
         }
 
-        if (event instanceof String) {
-            String s = (String) event;
+        if (eventData instanceof String) {
+            String s = (String) eventData;
             bytes = s.getBytes(StandardCharsets.UTF_8);
-        } else if (event instanceof byte[]) {
-            bytes = (byte[]) event;
+        } else if (eventData instanceof byte[]) {
+            bytes = (byte[]) eventData;
         } else {
             // JSON object
             try {
-                bytes = jsonMapper.writeValueAsBytes(event);
+                bytes = jsonMapper.writeValueAsBytes(eventData);
             } catch (Exception ex) {
                 log.error("Invalid json data", ex);
                 throw new HecException("Failed to json marshal the data", ex);

@@ -63,6 +63,7 @@ public class ConcurrentHec implements HecInf {
                 throw new HecException("linked blocking event queue is full, failed to offer batch into queue");
             }
         } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
             throw new HecException("failed to offer batch into queue", ex);
         }
     }
@@ -85,7 +86,9 @@ public class ConcurrentHec implements HecInf {
             try {
                 batch = batches.poll(1, TimeUnit.SECONDS);
             } catch (InterruptedException ex) {
-                continue;
+                close();
+                Thread.currentThread().interrupt();
+                break;
             }
 
             if (batch != null) {

@@ -18,13 +18,12 @@
 import java.util.*;
 
 final class HecAckPollResponse {
-    // {"acks":{"1":true,"2":true,"3":true,"4":false,"5":false,"6":false}}
     private final SortedMap<String, Boolean> acks = new TreeMap<>();
 
     public Collection<Long> getSuccessIds() {
         Set<Long> successful = new HashSet<>();
         for (Map.Entry<String,Boolean> e: acks.entrySet()) {
-            if (e.getValue()) { // was 'true' in json, meaning it succeeded
+            if (e.getValue() != null && e.getValue()) { // was 'true' in json, meaning it succeeded
                 successful.add(Long.parseLong(e.getKey()));
             }
         }

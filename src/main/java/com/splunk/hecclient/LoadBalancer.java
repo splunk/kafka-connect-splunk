@@ -40,7 +40,6 @@ public final class LoadBalancer implements LoadBalancerInf {
     private CloseableHttpClient httpClient;
     private HttpContext context;
     private HecConfig hecConfig;
-    private boolean keepAlive;
     private Header[] headers;
     private String healthCheckEndpoint = "/services/collector/health";
     private ScheduledExecutorService scheduledExecutorService;
@@ -58,11 +57,8 @@ public final class LoadBalancer implements LoadBalancerInf {
         // Init headers
         headers = new Header[1];
         headers[0] = new BasicHeader("Authorization", String.format("Splunk %s", hecConfig.getToken()));
-        keepAlive = false;
         scheduledExecutorService = Executors.newSingleThreadScheduledExecutor();
-        Runnable r = () -> {
-            run();
-        };
+        Runnable r = this::run;
 
 	if (this.hecConfig.getlbPollInterval() > 0)
 	{
@@ -128,7 +124,7 @@ public final class LoadBalancer implements LoadBalancerInf {
     private void run() {
         log.debug("Running healthcheck at an interval of {} seconds", this.hecConfig.getlbPollInterval()/1000.0);
             Enumeration<String> iter = indexerInfo.keys();
-            for (; iter.hasMoreElements();) {
+            while (iter.hasMoreElements()) {
                 String indexerToCheck = iter.nextElement();
                 try {
                     indexerCheckResult(sendHealthCheckRequest(indexerToCheck), indexerToCheck);
@@ -152,7 +148,7 @@ public final class LoadBalancer implements LoadBalancerInf {
                         "this indexer was previously removed from loadbalancer", indexer);
                 // Add channels for this indexer as healthcheck passed
                 List<HecChannel> channelsToAdd = indexerInfo.get(indexer);
-                channelsToAdd.forEach((channel) -> channels.add(channel));
+                channelsToAdd.forEach(channel -> channels.add(channel));
                 discardedIndexers.remove(indexer);
                 index = 0;
             }
@@ -161,7 +157,7 @@ public final class LoadBalancer implements LoadBalancerInf {
                 log.info("healthcheck failed for {} indexer, removing this indexer and its channels from the loadbalancer", indexer);
                 // Remove channels for this indexer as healthcheck failed
                 List<HecChannel> channelsToRemove = indexerInfo.get(indexer);
-                channelsToRemove.forEach((channel) -> remove(channel));
+                channelsToRemove.forEach(this::remove);
                 discardedIndexers.add(indexer);
                 index = 0;
             }

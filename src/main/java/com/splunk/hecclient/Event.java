@@ -57,14 +57,13 @@ public abstract class Event {
 
     protected static final Logger log = LoggerFactory.getLogger(Event.class);
 
-    @JsonSerialize(using = DoubleSerializer.class)
-    protected Double time = null; // epoch seconds.milliseconds
+    protected Double eventTime = null; // epoch seconds.milliseconds
 
-    protected String source;
-    protected String sourcetype;
-    protected String host;
-    protected String index;
-    protected Object event;
+    protected String eventSource;
+    protected String eventSourcetype;
+    protected String eventHost;
+    protected String eventIndex;
+    protected Object eventData;
 
     @JsonIgnore
     protected String lineBreaker = "\n";
@@ -86,10 +85,10 @@ public abstract class Event {
      * @see JsonEvent
      * @see RawEvent
      */
-    public Event(Object eventData, Object tiedObj) {
+    protected Event(Object eventData, Object tiedObj) {
         checkEventData(eventData);
 
-        event = eventData;
+        this.eventData = eventData;
         tied = tiedObj;
     }
 
@@ -115,7 +114,7 @@ public abstract class Event {
 
     public final Event setEvent(final Object data) {
         checkEventData(data);
-        event = data;
+        this.eventData = data;
         invalidate();
         return this;
     }
@@ -143,7 +142,7 @@ public abstract class Event {
      * @since       1.0.0
      */
     public final Event setTime(final double etime /* seconds.milliseconds */) {
-        this.time = etime;
+        this.eventTime = etime;
         invalidate();
         return this;
     }
@@ -158,7 +157,7 @@ public abstract class Event {
      * @since        1.0.0
      */
     public final Event setSource(final String source) {
-        this.source = source;
+        this.eventSource = source;
         invalidate();
         return this;
     }
@@ -173,7 +172,7 @@ public abstract class Event {
      * @since            1.0.0
      */
     public final Event setSourcetype(final String sourcetype) {
-        this.sourcetype = sourcetype;
+        this.eventSourcetype = sourcetype;
         invalidate();
         return this;
     }
@@ -189,7 +188,7 @@ public abstract class Event {
      * @since      1.0.0
      */
     public final Event setHost(final String host) {
-        this.host = host;
+        this.eventHost = host;
         invalidate();
         return this;
     }
@@ -203,33 +202,34 @@ public abstract class Event {
      * @since       1.0.0
      */
     public final Event setIndex(final String index) {
-        this.index = index;
+        this.eventIndex = index;
         invalidate();
         return this;
     }
 
+    @JsonSerialize(using = DoubleSerializer.class)
     public final Double getTime() {
-        return time;
+        return eventTime;
     }
 
     public final String getSource() {
-        return source;
+        return eventSource;
     }
 
     public final String getSourcetype() {
-        return sourcetype;
+        return eventSourcetype;
     }
 
     public final String getHost() {
-        return host;
+        return eventHost;
     }
 
     public final String getIndex() {
-        return index;
+        return eventIndex;
     }
 
     public final Object getEvent() {
-        return event;
+        return eventData;
     }
 
     public final String getLineBreaker() {
@@ -350,10 +350,8 @@ public abstract class Event {
         if (eventData == null) {
             throw new HecNullEventException("Null data for event");
         }
-        if (eventData instanceof String) {
-            if (((String) eventData).isEmpty()) {
-                throw new HecEmptyEventException("Empty event");
-            }
+        if (eventData instanceof String && ((String) eventData).isEmpty()) {
+            throw new HecEmptyEventException("Empty event");
         }
     }
 }

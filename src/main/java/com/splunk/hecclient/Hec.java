@@ -19,6 +19,7 @@ import org.apache.http.impl.client.CloseableHttpClient;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.List;
 
 import java.security.cert.CertificateException;
 import java.security.KeyStore;
@@ -196,14 +197,19 @@ public class Hec implements HecInf {
     * @see                 LoadBalancerInf
     */
     public Hec(HecConfig config, CloseableHttpClient httpClient, Poller poller, LoadBalancerInf loadBalancer) {
-        for (int i = 0; i < config.getTotalChannels(); ) {
-            for (String uri : config.getUris()) {
-                Indexer indexer = new Indexer(uri, httpClient, poller, config);
-                indexer.setKeepAlive(config.getHttpKeepAlive());
-                indexer.setBackPressureThreshold(config.getBackoffThresholdSeconds());
-                loadBalancer.add(uri, indexer.getChannel().setTracking(config.getEnableChannelTracking()));
-                i++;
-            }
+        List<String> uris = config.getUris();
+        int totalChannels = config.getTotalChannels();
+
+        if (totalChannels > 0 && uris.isEmpty()) {
+            throw new IllegalArgumentException("At least one HEC URI must be configured");
+        }
+
+        for (int i = 0; i < totalChannels; i++) {
+            String uri = uris.get(i % uris.size());
+            Indexer indexer = new Indexer(uri, httpClient, poller, config);
+            indexer.setKeepAlive(config.getHttpKeepAlive());
+            indexer.setBackPressureThreshold(config.getBackoffThresholdSeconds());
+            loadBalancer.add(uri, indexer.getChannel().setTracking(config.getEnableChannelTracking()));
         }
 
         this.loadBalancer = loadBalancer;

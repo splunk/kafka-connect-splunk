@@ -157,8 +157,7 @@ public abstract class EventBatch {
             for (final Event e : events) {
                 e.writeTo(bos);
             }
-            byte[] unCompressBytes = bos.toByteArray();
-            return unCompressBytes;
+            return bos.toByteArray();
         }
     }
 

@@ -480,16 +480,13 @@ public final class SplunkSinkConnectorConfig extends AbstractConfig {
         if (data != null && !data.trim().isEmpty()) {
             return data.trim().split(sep);
         }
-        return null;
+        return new String[0];
     }
 
     private static Map<String, Object> parseEnrichments(String enrichment) {
         String[] kvs = split(enrichment, ",");
-        if (kvs == null) {
-            return null;
-        }
-
         Map<String, Object> enrichmentKvs = new HashMap<>();
+
         for (final String kv : kvs) {
             String[] kvPairs = split(kv, "=");
             if (kvPairs.length != 2) {
@@ -501,7 +498,7 @@ public final class SplunkSinkConnectorConfig extends AbstractConfig {
     }
 
     private String getMetaForTopic(String[] metas, int expectedLength, int curIdx, String confKey) {
-        if (metas == null) {
+        if (metas.length == 0) {
             return null;
         }
 
@@ -531,7 +528,7 @@ public final class SplunkSinkConnectorConfig extends AbstractConfig {
          */
 
         // If the config has no "topics" values, skip metamap formation
-        if (topics != null && topics.length != 0) {
+        if (topics.length != 0) {
             for (String topic : topics) {
                 HashMap<String, String> topicMeta = new HashMap<>();
                 String meta = getMetaForTopic(topicIndexes, topics.length, idx, INDEX_CONF);
