@@ -58,7 +58,6 @@ public final class SplunkSinkConnector extends SinkConnector {
     private static final Logger log = LoggerFactory.getLogger(SplunkSinkConnector.class);
     private Map<String, String> taskConfig;
     private Map<String, ConfigValue> values;
-    private List<ConfigValue> validations;
     private AbstractClientWrapper abstractClientWrapper = new HecClientWrapper();
 
 
@@ -106,7 +105,7 @@ public final class SplunkSinkConnector extends SinkConnector {
     @Override
     public Config validate(final Map<String, String> connectorConfigs) {
         Config config = super.validate(connectorConfigs);
-        validations = config.configValues();
+        List<ConfigValue> validations = config.configValues();
         values = validations.stream().collect(Collectors.toMap(ConfigValue::name, Function.identity()));
 
         validateKerberosConfigs(connectorConfigs);

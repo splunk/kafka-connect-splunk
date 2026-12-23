@@ -452,6 +452,11 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
             event.setSourcetype(headerSourcetype.value().toString());
         }
 
+        addCustomHeaders(event, headers);
+        return event;
+    }
+
+    private void addCustomHeaders(Event event, Headers headers) {
         // Custom headers are configured with a comma separated list passed in configuration
         // "custom_header_1,custom_header_2,custom_header_3"
         if (!connectorConfig.headerCustom.isEmpty()) {
@@ -460,13 +465,12 @@ public final class SplunkSinkTask extends SinkTask implements PollerCallback {
             for (String header : customHeaders) {
                 Header customHeader = headers.lastWithName(header);
                 if (customHeader != null) {
-                    String value = customHeader.value() == null ? null : customHeader.value().toString(); 
+                    String value = customHeader.value() == null ? null : customHeader.value().toString();
                     headerMap.put(header, value);
                 }
             }
             event.addFields(headerMap);
         }
-        return event;
     }
 
     private JsonEvent createHECEventNonFormatted(final SinkRecord sinkRecord) {

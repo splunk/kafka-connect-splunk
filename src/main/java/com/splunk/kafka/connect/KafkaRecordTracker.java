@@ -71,32 +71,39 @@ final class KafkaRecordTracker {
                 long countOfEventsToRemove = 0;
 
                 for (TopicPartition tp : partitions) {
-                    ConcurrentNavigableMap<Long, EventBatch> tpRecords = all.get(tp);
-                    if (tpRecords == null) {
-                        continue;  // nothing to remove in this case
-                    }
-                    long offset = -1;
-                    Iterator<Map.Entry<Long, EventBatch>> iter = tpRecords.entrySet().iterator();
-                    while (iter.hasNext()) {
-                        Map.Entry<Long, EventBatch> e = iter.next();
-                        if (e.getValue().isCommitted()) {
-                            log.debug("processing offset {}", e.getKey());
-                            offset = e.getKey();
-                            iter.remove();
-                            countOfEventsToRemove++;
-                        } else {
-                            break;
-                        }
-                    }
-                    if (offset >= 0) {
-                        offsets.put(tp, new OffsetAndMetadata(offset + 1));
-                    }
+                    countOfEventsToRemove += removeCommittedRecordsForPartition(tp);
                 }
                 decrementTotalEventCount(countOfEventsToRemove);
             } finally {
                 removingEventsInProgress.set(false);
             }
         }
+    }
+
+    private long removeCommittedRecordsForPartition(final TopicPartition tp) {
+        ConcurrentNavigableMap<Long, EventBatch> tpRecords = all.get(tp);
+        if (tpRecords == null) {
+            return 0;  // nothing to remove in this case
+        }
+
+        long offset = -1;
+        long countOfEventsToRemove = 0;
+        Iterator<Map.Entry<Long, EventBatch>> iter = tpRecords.entrySet().iterator();
+        while (iter.hasNext()) {
+            Map.Entry<Long, EventBatch> e = iter.next();
+            if (e.getValue().isCommitted()) {
+                log.debug("processing offset {}", e.getKey());
+                offset = e.getKey();
+                iter.remove();
+                countOfEventsToRemove++;
+            } else {
+                break;
+            }
+        }
+        if (offset >= 0) {
+            offsets.put(tp, new OffsetAndMetadata(offset + 1));
+        }
+        return countOfEventsToRemove;
     }
 
     private void decrementTotalEventCount(long countOfEventsToRemove) {

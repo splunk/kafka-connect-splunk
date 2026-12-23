@@ -304,11 +304,24 @@ public final class HecAckPoller implements Poller {
             request = req;
         }
 
+        private void handleAckPollResponse(String resp) {
+            log.debug("ackPollResponse={}, channel={}", resp, channel);
+            HecAckPollResponse ackPollResult;
+            try {
+                ackPollResult = jsonMapper.readValue(resp, HecAckPollResponse.class);
+            } catch (Exception ex) {
+                log.error("failed to handle ack polled result", ex);
+                return;
+            }
+            stickySessionHandler(channel);
+            handleAckPollResult(channel, ackPollResult);
+        }
+
         @Override
         public void run() {
             try {
                 String resp = channel.executeHttpRequest(request);
-                handleAckPollResponse(resp, channel);
+                handleAckPollResponse(resp);
             } catch (Exception ex) {
                 String msg = String.format("failed to poll ack for channel=%s on indexer=%s", channel, channel.getIndexer());
                 log.error(msg, ex);
@@ -326,19 +339,6 @@ public final class HecAckPoller implements Poller {
                 iterator.remove();
             }
         }
-    }
-
-    private void handleAckPollResponse(String resp, HecChannel channel) {
-        log.debug("ackPollResponse={}, channel={}", resp, channel);
-        HecAckPollResponse ackPollResult;
-        try {
-            ackPollResult = jsonMapper.readValue(resp, HecAckPollResponse.class);
-        } catch (Exception ex) {
-            log.error("failed to handle ack polled result", ex);
-            return;
-        }
-        stickySessionHandler(channel);
-        handleAckPollResult(channel, ackPollResult);
     }
 
     private void handleAckPollResult(HecChannel channel, HecAckPollResponse result) {

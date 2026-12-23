@@ -86,7 +86,9 @@ public class ConcurrentHec implements HecInf {
             try {
                 batch = batches.poll(1, TimeUnit.SECONDS);
             } catch (InterruptedException ex) {
-                continue;
+                close();
+                Thread.currentThread().interrupt();
+                break;
             }
 
             if (batch != null) {
