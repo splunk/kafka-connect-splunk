@@ -43,7 +43,7 @@ public class SplunkSinkRecord {
 
     /**
      * Creates a new Kafka Header utility object. Will take a Kafka SinkRecord and Splunk Sink Connector configuration
-     * and create the object based on Headers included with te Kafka Record.
+     * and create the object based on Headers included with the Kafka Record.
      *
      * @param       record           Kafka SinkRecord to be introspected and headers retrieved from.
      * @param       connectorConfig  Splunk Connector configuration used to determine headers of importance
@@ -59,8 +59,8 @@ public class SplunkSinkRecord {
     }
 
     /**
-     * CompareRecordHeaders will compare a SinkRecords Header values against values that have already populate the
-     * Kakfa Header Utility object. This is used in batching events with the same meta-data values while using the /raw
+     * CompareRecordHeaders will compare a SinkRecord's Header values against values that have already populated the
+     * Kafka Header Utility object. This is used in batching events with the same meta-data values while using the /raw
      * event point in Splunk
      *
      * @param       record   Kafka SinkRecord to be introspected and headers retrieved from.

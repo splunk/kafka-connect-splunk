@@ -58,8 +58,8 @@ public final class JsonEvent extends Event {
 
     /**
      * ExtraFields consist of custom fields used for enriching events to be bundled in with the base Event. This can
-     * used to categorize certain events, allowing flexibility of searching for this field after ingested in Splunk.
-     * This differs from the setFields method as it will append any extra fields to the the
+     * be used to categorize certain events, allowing flexibility of searching for this field after ingested in Splunk.
+     * This differs from the setFields method as it will append any extra fields to this object.
      *
      * @param extraFields  Object representation of the event with associated meta-data.
      * @return             Current representation of JsonEvent.
@@ -84,7 +84,7 @@ public final class JsonEvent extends Event {
 
     /**
      * ExtraFields consist of custom fields used for enriching events to be bundled in with the base Event. This can
-     * used to categorize certain events, allowing flexibility of searching for this field after ingested in Splunk.
+     * be used to categorize certain events, allowing flexibility of searching for this field after ingested in Splunk.
      * This differs from the addFields method as it will replace any fields that are currently associated to this object.
      *
      * @param extraFields  Object representation of the event with associated meta-data.
@@ -101,7 +101,7 @@ public final class JsonEvent extends Event {
 
     /**
      * ExtraFields consist of custom fields used for enriching events to be bundled in with the base Event. This can
-     * used to categorize certain events, allowing flexibility of searching for this field after ingested in Splunk.
+     * be used to categorize certain events, allowing flexibility of searching for this field after ingested in Splunk.
      *
      * @return             Map representation of fields
      * @see                Map
@@ -126,8 +126,8 @@ public final class JsonEvent extends Event {
         try {
             return jsonMapper.writeValueAsString(this);
         } catch (Exception ex) {
-            log.error("failed to json serlized JsonEvent", ex);
-            throw new HecException("failed to json serialized JsonEvent", ex);
+            log.error("failed to json serialize JsonEvent", ex);
+            throw new HecException("failed to json serialize JsonEvent", ex);
         }
     }
 
