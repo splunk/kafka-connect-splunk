@@ -52,14 +52,14 @@ final class KafkaRecordTracker {
 
     /**
      * Remove acked events and update the corresponding offsets finding the
-     * lowest consecutive HEC-commited offsets.
+     * lowest consecutive HEC-committed offsets.
      *
      * @param batches the acked event batches
      */
     public void removeAckedEventBatches(final List<EventBatch> batches) {
         log.debug("received acked event batches={}", batches);
         /* Loop all *assigned* partitions to find the lowest consecutive
-         * HEC-commited offsets. A batch could contain events coming from a
+         * HEC-committed offsets. A batch could contain events coming from a
          * variety of topic/partitions, and scanning those events could be
          * expensive.
          * Note that if some events are tied to an unassigned partition those
